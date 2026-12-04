@@ -40,6 +40,12 @@ def main() -> None:
     with open(OUTPUT_PATH, "w", encoding="utf-8") as f:
         f.write(LINE + "\n")
     os.chmod(OUTPUT_PATH, 0o644)
+    # Read back what landed on disk: a partial write or an encoding
+    # slip must fail loudly here instead of shipping a wrong entry.
+    with open(OUTPUT_PATH, "r", encoding="utf-8") as f:
+        written = f.read()
+    if written != LINE + "\n":
+        raise ValueError("entry.txt on disk does not match the line")
     print(f"Wrote {len(LINE)} characters, {len(LINE.split())} words to {OUTPUT_PATH}")
 
 
